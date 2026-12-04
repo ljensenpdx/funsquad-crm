@@ -220,7 +220,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 1: ADD / EDIT INQUIRY (Contact Us / Book Now)       -->
+  <!-- MODAL 1: ADD / EDIT INQUIRY (Only Name is Required)       -->
   <!-- ========================================================= -->
   <div id="leadFormModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl p-6 shadow-2xl my-8">
@@ -234,7 +234,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Form Source *</label>
+            <label class="block text-xs text-slate-400 mb-1">Form Source</label>
             <select id="fSource" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white">
               <option value="Book Now">Book Now Page</option>
               <option value="Contact Us">Contact Us Page</option>
@@ -242,11 +242,11 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Pipeline Status *</label>
+            <label class="block text-xs text-slate-400 mb-1">Pipeline Status</label>
             <select id="fStatusId" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white"></select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Event Type *</label>
+            <label class="block text-xs text-slate-400 mb-1">Event Type</label>
             <select id="fEventType" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white">
               <option value="Wedding">Wedding</option>
               <option value="Corporate Event">Corporate Event</option>
@@ -264,8 +264,8 @@
             <input id="fClientName" type="text" required placeholder="Sarah & Mike Johnson" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Email Address *</label>
-            <input id="fEmail" type="email" required placeholder="sarah@example.com" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white" />
+            <label class="block text-xs text-slate-400 mb-1">Email Address</label>
+            <input id="fEmail" type="email" placeholder="sarah@example.com" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Phone Number</label>
@@ -292,7 +292,7 @@
           <label class="block text-xs text-slate-400 mb-1.5">Requested Services / Upgrades (funsquaddjs.com)</label>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
             <label class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-2 rounded-lg cursor-pointer">
-              <input type="checkbox" name="fServices" value="DJ & MC Reception" class="accent-pink-500" checked /> DJ &amp; MC Reception
+              <input type="checkbox" name="fServices" value="DJ & MC Reception" class="accent-pink-500" /> DJ &amp; MC Reception
             </label>
             <label class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-2 rounded-lg cursor-pointer">
               <input type="checkbox" name="fServices" value="Ceremony Sound" class="accent-pink-500" /> Ceremony Sound
@@ -318,7 +318,7 @@
             <input id="fReferral" type="text" placeholder="Google, The Knot, Venue Preferred List, Friend..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Last Reached Out (Optional)</label>
+            <label class="block text-xs text-slate-400 mb-1">Last Reached Out</label>
             <input id="fLastContacted" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white" />
           </div>
         </div>
@@ -784,9 +784,7 @@
 
         ${lead.venue ? `<p class="text-xs text-slate-300 mt-2 truncate">📍 ${escapeHtml(lead.venue)}</p>` : ""}
 
-        <div class="flex flex-wrap gap-1 mt-2">
-          ${servicesHtml}${extraServices}
-        </div>
+        ${(lead.services || []).length ? `<div class="flex flex-wrap gap-1 mt-2">${servicesHtml}${extraServices}</div>` : ""}
 
         ${latestNote ? `<p class="text-[11px] text-slate-400 italic mt-2 line-clamp-2 border-l-2 border-slate-700 pl-2">"${escapeHtml(latestNote)}"</p>` : ""}
 
@@ -829,7 +827,7 @@
     };
 
     // ===============================================================
-    // ADD / EDIT LEAD MODAL
+    // ADD / EDIT LEAD MODAL (Only Client Name Required)
     // ===============================================================
     document.getElementById("addLeadBtn").addEventListener("click", () => {
       openLeadForm(null);
@@ -855,7 +853,7 @@
       document.getElementById("fMessage").value = lead ? lead.message : "";
       document.getElementById("fLastContacted").value = lead && lead.lastContacted ? lead.lastContacted.slice(0, 16) : "";
 
-      const selectedServices = lead ? (lead.services || []) : ["DJ & MC Reception"];
+      const selectedServices = lead ? (lead.services || []) : [];
       document.querySelectorAll('input[name="fServices"]').forEach(cb => {
         cb.checked = selectedServices.includes(cb.value);
       });
@@ -932,12 +930,26 @@
       document.getElementById("dSubMeta").textContent = `${lead.eventType || "Event"} • Submitted ${formatDateTime(lead.createdAt)}`;
 
       const emailEl = document.getElementById("dEmail");
-      emailEl.textContent = lead.email || "—";
-      emailEl.href = lead.email ? `mailto:${lead.email}` : "#";
+      if (lead.email) {
+        emailEl.textContent = lead.email;
+        emailEl.href = `mailto:${lead.email}`;
+        emailEl.className = "text-cyan-400 hover:underline font-medium break-all";
+      } else {
+        emailEl.textContent = "—";
+        emailEl.removeAttribute("href");
+        emailEl.className = "text-slate-500 font-medium";
+      }
 
       const phoneEl = document.getElementById("dPhone");
-      phoneEl.textContent = lead.phone || "—";
-      phoneEl.href = lead.phone ? `tel:${lead.phone}` : "#";
+      if (lead.phone) {
+        phoneEl.textContent = lead.phone;
+        phoneEl.href = `tel:${lead.phone}`;
+        phoneEl.className = "text-slate-200 hover:underline font-medium";
+      } else {
+        phoneEl.textContent = "—";
+        phoneEl.removeAttribute("href");
+        phoneEl.className = "text-slate-500 font-medium";
+      }
 
       document.getElementById("dEventDate").textContent = lead.eventDate ? formatDisplayDate(lead.eventDate) : "TBD";
       document.getElementById("dVenue").textContent = lead.venue || "TBD";
@@ -1002,249 +1014,3 @@
 
       const type = document.getElementById("noteType").value;
       const updateLC = document.getElementById("updateLastContactedCheck").checked;
-      const nowIso = new Date().toISOString();
-
-      if (!Array.isArray(lead.notes)) lead.notes = [];
-      lead.notes.unshift({
-        id: "note_" + Date.now(),
-        type,
-        text,
-        timestamp: nowIso,
-        author: session ? session.email.split("@")[0] : "team"
-      });
-
-      if (updateLC) {
-        lead.lastContacted = nowIso;
-      }
-
-      document.getElementById("noteText").value = "";
-      openLeadDetail(lead.id);
-      renderBoard();
-
-      try {
-        await apiCall({ action: "saveLead", lead });
-        showToast("Outreach note saved", "✅");
-      } catch (err) {
-        showToast("Error saving note: " + err.message, "❌");
-      }
-    });
-
-    // ===============================================================
-    // CUSTOMIZE PIPELINE STATUSES (ADD / RENAME / REORDER / DELETE)
-    // ===============================================================
-    let draftStatuses = [];
-
-    document.getElementById("manageStatusesBtn").addEventListener("click", () => {
-      draftStatuses = JSON.parse(JSON.stringify(statuses));
-      renderStatusEditor();
-      openModal("statusModal");
-    });
-
-    function renderStatusEditor() {
-      const list = document.getElementById("statusListEditor");
-      list.innerHTML = draftStatuses.map((s, idx) => `
-        <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 p-2 rounded-xl">
-          <input type="color" value="${escapeHtml(s.color)}" onchange="draftStatuses[${idx}].color = this.value" class="w-8 h-8 rounded bg-transparent border-0 cursor-pointer" />
-          <input type="text" value="${escapeHtml(s.name)}" oninput="draftStatuses[${idx}].name = this.value" class="flex-1 px-2.5 py-1.5 text-sm rounded-lg bg-slate-900 border border-slate-700 text-white" />
-          <button type="button" onclick="moveDraftStatus(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="px-2 py-1 text-xs rounded bg-slate-800 text-slate-300 disabled:opacity-30 cursor-pointer">↑</button>
-          <button type="button" onclick="moveDraftStatus(${idx}, 1)" ${idx === draftStatuses.length - 1 ? "disabled" : ""} class="px-2 py-1 text-xs rounded bg-slate-800 text-slate-300 disabled:opacity-30 cursor-pointer">↓</button>
-          <button type="button" onclick="deleteDraftStatus(${idx})" class="px-2 py-1 text-xs rounded bg-rose-950 text-rose-300 hover:bg-rose-900 cursor-pointer">✕</button>
-        </div>
-      `).join("");
-    }
-
-    window.moveDraftStatus = function(idx, delta) {
-      const target = idx + delta;
-      if (target < 0 || target >= draftStatuses.length) return;
-      const tmp = draftStatuses[idx];
-      draftStatuses[idx] = draftStatuses[target];
-      draftStatuses[target] = tmp;
-      renderStatusEditor();
-    };
-
-    window.deleteDraftStatus = function(idx) {
-      if (draftStatuses.length <= 1) {
-        alert("You must keep at least one pipeline status column.");
-        return;
-      }
-      const removed = draftStatuses[idx];
-      const count = leads.filter(l => l.statusId === removed.id).length;
-      if (count > 0 && !confirm(`"${removed.name}" has ${count} lead(s). Deleting it will move them to the first column. Continue?`)) {
-        return;
-      }
-      draftStatuses.splice(idx, 1);
-      renderStatusEditor();
-    };
-
-    document.getElementById("addStatusForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("newStatusName").value.trim();
-      const color = document.getElementById("newStatusColor").value;
-      if (!name) return;
-      draftStatuses.push({
-        id: "st_" + Date.now(),
-        name,
-        color
-      });
-      document.getElementById("newStatusName").value = "";
-      renderStatusEditor();
-    });
-
-    document.getElementById("saveStatusesBtn").addEventListener("click", async () => {
-      const valid = draftStatuses.filter(s => s.name.trim());
-      if (!valid.length) return;
-      statuses = valid;
-
-      const validIds = new Set(statuses.map(s => s.id));
-      const fallbackId = statuses[0].id;
-      const reassignedLeads = [];
-
-      leads.forEach(l => {
-        if (!validIds.has(l.statusId)) {
-          l.statusId = fallbackId;
-          reassignedLeads.push(l);
-        }
-      });
-
-      closeModal("statusModal");
-      renderBoard();
-
-      try {
-        await apiCall({ action: "saveStatuses", statuses });
-        for (const l of reassignedLeads) {
-          await apiCall({ action: "saveLead", lead: l });
-        }
-        showToast("Pipeline statuses updated", "✅");
-      } catch (err) {
-        showToast("Error saving statuses: " + err.message, "❌");
-      }
-    });
-
-    // ===============================================================
-    // WIX AUTO-CAPTURE SNIPPET MODAL
-    // ===============================================================
-    document.getElementById("wixSnippetBtn").addEventListener("click", () => {
-      const snippet = `import { fetch } from 'wix-fetch';
-
-// Call this inside your Contact Us / Book Now form onSubmit handler:
-export function sendLeadToFunSquadCRM(formValues) {
-  const endpoint = "${API_URL}";
-  const payload = {
-    action: "wixLead",
-    lead: {
-      id: "wix_" + Date.now(),
-      statusId: "new",
-      source: formValues.source || "Book Now", // or "Contact Us"
-      clientName: formValues.name,
-      email: formValues.email,
-      phone: formValues.phone,
-      eventDate: formValues.eventDate,
-      eventType: formValues.eventType,
-      venue: formValues.venue,
-      guestCount: formValues.guestCount,
-      referral: formValues.referral,
-      services: formValues.services || [],
-      message: formValues.message,
-      lastContacted: "",
-      createdAt: new Date().toISOString(),
-      notes: []
-    }
-  };
-
-  return fetch(endpoint, {
-    method: "post",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  });
-}`;
-      document.getElementById("wixCodeBlock").textContent = snippet;
-      openModal("wixModal");
-    });
-
-    document.getElementById("copyWixBtn").addEventListener("click", () => {
-      navigator.clipboard.writeText(document.getElementById("wixCodeBlock").textContent);
-      showToast("Wix Velo code copied!", "📋");
-    });
-
-    // ===============================================================
-    // UTILITIES & DATE HELPERS
-    // ===============================================================
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove("hidden");
-      el.classList.add("flex");
-    }
-
-    window.closeModal = function(id) {
-      const el = document.getElementById(id);
-      el.classList.add("hidden");
-      el.classList.remove("flex");
-    };
-
-    function showToast(msg, icon = "✅") {
-      const t = document.getElementById("toast");
-      document.getElementById("toastMsg").textContent = msg;
-      document.getElementById("toastIcon").textContent = icon;
-      t.classList.remove("hidden");
-      t.classList.add("flex");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        t.classList.add("hidden");
-        t.classList.remove("flex");
-      }, 3200);
-    }
-
-    function isOverdue(isoStr) {
-      if (!isoStr) return false;
-      const diffDays = (Date.now() - new Date(isoStr).getTime()) / (1000 * 60 * 60 * 24);
-      return diffDays > 3;
-    }
-
-    function formatLastContactedBadge(isoStr) {
-      if (!isoStr) {
-        return {
-          label: "🚨 Never Reached Out",
-          cls: "bg-pink-500/20 text-pink-300 border border-pink-500/30"
-        };
-      }
-      const d = new Date(isoStr);
-      const diffDays = Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24));
-      const shortDate = d.toLocaleDateString([], { month: "short", day: "numeric" });
-      if (diffDays > 3) {
-        return {
-          label: `⏰ Reached out ${shortDate} (${diffDays}d ago)`,
-          cls: "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-        };
-      }
-      return {
-        label: `✓ Reached out ${shortDate}`,
-        cls: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-      };
-    }
-
-    function formatDisplayDate(dateStr) {
-      if (!dateStr) return "";
-      const parts = dateStr.split("-");
-      if (parts.length === 3) {
-        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        return d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
-      }
-      return dateStr;
-    }
-
-    function formatDateTime(isoStr) {
-      if (!isoStr) return "";
-      const d = new Date(isoStr);
-      return d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-  </script>
-</body>
-</html>
